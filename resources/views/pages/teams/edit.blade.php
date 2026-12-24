@@ -69,8 +69,10 @@ new class extends Component
         Gate::authorize('updateMember', $this->teamModel);
 
         $validated = Validator::make(['role' => $role], [
-            'role' => ['required', 'string', Rule::enum(TeamRole::class)],
+            'role' => ['required', 'string', Rule::in(array_column(TeamRole::assignable(), 'value'))],
         ])->validate();
+
+        abort_if($this->teamModel->owner()?->id === $userId, 403, __('The team owner\'s role cannot be changed.'));
 
         $this->teamModel->memberships()
             ->where('user_id', $userId)

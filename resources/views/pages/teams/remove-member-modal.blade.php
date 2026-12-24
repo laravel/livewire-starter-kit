@@ -34,6 +34,8 @@ new class extends Component {
 
         $user = User::findOrFail($this->memberId);
 
+        abort_if($this->team->owner()?->is($user), 403, __('The team owner cannot be removed.'));
+
         if ($this->memberName === '') {
             $this->memberName = $user->name;
         }
